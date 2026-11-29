@@ -71,10 +71,14 @@ class Tree(Generic[StateT]):
 
     root: Node[StateT]
     size: int
+    _node_index: List[Node[StateT]] = dataclasses.field(
+        init=False, repr=False, compare=False
+    )
 
     def __init__(self):
         self.root = Node[StateT]()
         self.size = 1
+        self._node_index = [self.root]
 
     @classmethod
     def with_root_node(cls) -> "Tree[StateT]":
@@ -98,17 +102,14 @@ class Tree(Generic[StateT]):
         """
         Returns the node in ascending order of their expand_idx.
         """
-        nodes = self.root.get_subtree_nodes()
-        nodes.sort(key=lambda x: x.expand_idx)
-        return nodes
+        return list(self._node_index)
 
     def get_node(self, expand_idx: int) -> Node[StateT]:
         """
         Returns the node with the given expand_idx.
         """
-        # The nodes are sorted by expand_idx, so we can just index into the list.
         # expand_idx starts from -1 for the root, so we need to add 1 to get the correct index.
-        return self.get_nodes()[expand_idx + 1]
+        return self._node_index[expand_idx + 1]
 
     def get_state_score_pairs(self) -> List[StateScoreType[StateT]]:
         return [
@@ -135,5 +136,6 @@ class Tree(Generic[StateT]):
             trial_id=trial_id,
         )
         parent.children.append(node)
+        self._node_index.append(node)
         self.size += 1
         return node
